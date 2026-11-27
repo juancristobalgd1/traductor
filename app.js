@@ -260,6 +260,23 @@ function flashDone(btn) {
   btn.classList.add('done'); haptic(10);
   clearTimeout(btn._d); btn._d = setTimeout(() => btn.classList.remove('done'), 1400);
 }
+// ---------- Aviso de nueva versión ----------
+function showUpdateBanner() {
+  if (document.getElementById('upd-banner')) return;
+  const b = document.createElement('div');
+  b.id = 'upd-banner';
+  b.className = 'upd-banner';
+  b.innerHTML = '<span class="upd-txt">Hay una versión nueva del traductor</span><button class="upd-btn" type="button">Actualizar</button>';
+  document.body.appendChild(b);
+  requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('show')));
+  b.querySelector('.upd-btn').addEventListener('click', () => {
+    const btn = b.querySelector('.upd-btn');
+    btn.disabled = true; btn.textContent = 'Actualizando…';
+    setTimeout(() => location.reload(), 120);
+  });
+}
+if (window.__swUpdate) showUpdateBanner();
+window.addEventListener('sw-update', showUpdateBanner);
 function flashLabel(btn, text) {
   if (!btn._label) btn._label = btn.textContent;
   btn.textContent = text; haptic(10);

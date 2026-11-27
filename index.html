@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Traductor">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <script>
   // Activa el aislamiento entre orígenes (necesario para usar varios hilos) mediante el service worker.
   if ('serviceWorker' in navigator) {
@@ -25,6 +25,16 @@
         if (navigator.serviceWorker.controller) reload();
         else navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true });
       }
+      // Detección de actualizaciones: aviso con botón dentro de la app.
+      const upd = () => { window.__swUpdate = true; window.dispatchEvent(new Event('sw-update')); };
+      if (reg.waiting && navigator.serviceWorker.controller) upd();
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) upd(); });
+      });
+      reg.update().catch(() => {});
+      setInterval(() => { try { reg.update(); } catch {} }, 30 * 60 * 1000);
     }).catch(() => {});
   }
 </script>
@@ -262,7 +272,7 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="app.js?v=31"></script>
+<script type="module" src="app.js?v=32"></script>
   <div class="img-viewer" id="imgViewer" hidden role="dialog" aria-modal="true" aria-label="Imagen ampliada">
     <div class="iv-head"><button class="iv-close" id="ivClose" type="button">Cerrar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="iv-body"><img id="ivImg" alt="Foto ampliada con la traducción" draggable="false"></div>
