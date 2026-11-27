@@ -1828,11 +1828,14 @@ const serifish = f => !!f && !/sans|mono|narrow|consol/i.test(f) && (SERIF_FONT.
 const PDF_COMPLEX = new Set(['ar', 'he', 'fa', 'ur', 'hi', 'mr', 'gu', 'bn', 'ta', 'te', 'th', 'km', 'my', 'bo', 'ug']);
 const loadScript = src => new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
 let pdfjsP, pdflibP;
+// Si el lector falla al cargarse (mala conexión, por ejemplo), no lo guardo como roto:
+// el próximo intento lo vuelve a bajar. Marco el error para dar un aviso claro.
 const loadPdfjs = () => pdfjsP ||= import('./vendor/pdfjs/pdf.min.mjs').then(m => {
   m.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs/pdf.worker.min.mjs', location.href).href; return m;
-});
+}).catch(e => { pdfjsP = null; e.lector = true; throw e; });
 const loadPdfLib = () => pdflibP ||= loadScript('vendor/pdflib/pdf-lib.min.js').then(() => loadScript('vendor/pdflib/fontkit.umd.min.js'))
-  .then(() => ({ PDFLib: window.PDFLib, fontkit: window.fontkit }));
+  .then(() => ({ PDFLib: window.PDFLib, fontkit: window.fontkit }))
+  .catch(e => { pdflibP = null; e.lector = true; throw e; });
 const pdfAnalysis = new WeakMap();
 
 async function analyzePdf(file, onProgress) {
@@ -2246,7 +2249,9 @@ async function openDoc(file) {
     del.translate.disabled = false;
   } catch (e) {
     console.error(e);
-    del.meta.textContent = e?.message === 'pdf-locked' ? 'Este PDF tiene contraseña' : `No pude abrir este archivo. ¿Es un ${fmt.name} válido?`;
+    del.meta.textContent = e?.message === 'pdf-locked' ? 'Este PDF tiene contraseña'
+      : e?.lector ? 'No pude cargar el lector de documentos. Comprueba la conexión y prueba otra vez.'
+      : `No pude abrir este archivo. ¿Es un ${fmt.name} válido?`;
   }
 }
 
