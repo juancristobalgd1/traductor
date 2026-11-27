@@ -2,7 +2,7 @@ const FAKE = (() => { try { if (new URLSearchParams(location.search).has('fake')
 import { Wllama } from './vendor/wllama/index.js';
 
 // ---------- Configuración ----------
-const MODEL = { repo: 'tencent/Hy-MT2-1.8B-GGUF', file: 'Hy-MT2-1.8B-Q4_K_M.gguf' };
+const MODEL = { repo: 'tencent/Hy-MT3-1.8B-GGUF', file: 'Hy-MT3-1.8B-Q4_K_M.gguf' };
 const WASM = { default: new URL('./vendor/wllama/wllama.wasm', import.meta.url).href };
 const SAMPLING = { temp: 0.7, top_p: 0.6, top_k: 20, penalty_repeat: 1.05 };
 const MAX_SEG = 800;
@@ -46,6 +46,70 @@ const LANGS = [
   ['kk', 'Kazajo', 'Kazakh', '哈萨克语', 'kk-KZ'],
   ['mn', 'Mongol', 'Mongolian', '蒙古语', 'mn-MN'],
   ['ug', 'Uigur', 'Uyghur', '维吾尔语', 'ug-CN'],
+  ['el', 'Griego', 'Greek', '希腊语', 'el-GR'],
+  ['ro', 'Rumano', 'Romanian', '罗马尼亚语', 'ro-RO'],
+  ['hu', 'Húngaro', 'Hungarian', '匈牙利语', 'hu-HU'],
+  ['bg', 'Búlgaro', 'Bulgarian', '保加利亚语', 'bg-BG'],
+  ['sr', 'Serbio', 'Serbian', '塞尔维亚语', 'sr-RS'],
+  ['hr', 'Croata', 'Croatian', '克罗地亚语', 'hr-HR'],
+  ['sk', 'Eslovaco', 'Slovak', '斯洛伐克语', 'sk-SK'],
+  ['sl', 'Esloveno', 'Slovenian', '斯洛文尼亚语', 'sl-SI'],
+  ['sq', 'Albanés', 'Albanian', '阿尔巴尼亚语', 'sq-AL'],
+  ['mk', 'Macedonio', 'Macedonian', '马其顿语', 'mk-MK'],
+  ['be', 'Bielorruso', 'Belarusian', '白俄罗斯语', 'be-BY'],
+  ['lt', 'Lituano', 'Lithuanian', '立陶宛语', 'lt-LT'],
+  ['lv', 'Letón', 'Latvian', '拉脱维亚语', 'lv-LV'],
+  ['et', 'Estonio', 'Estonian', '爱沙尼亚语', 'et-EE'],
+  ['fi', 'Finés', 'Finnish', '芬兰语', 'fi-FI'],
+  ['sv', 'Sueco', 'Swedish', '瑞典语', 'sv-SE'],
+  ['da', 'Danés', 'Danish', '丹麦语', 'da-DK'],
+  ['nb', 'Noruego (bokmål)', 'Norwegian', '挪威语', 'nb-NO'],
+  ['nn', 'Noruego nynorsk', 'Norwegian Nynorsk', '新挪威语', 'nn-NO'],
+  ['is', 'Islandés', 'Icelandic', '冰岛语', 'is-IS'],
+  ['ga', 'Irlandés', 'Irish', '爱尔兰语', 'ga-IE'],
+  ['gd', 'Gaélico escocés', 'Scottish Gaelic', '苏格兰盖尔语', 'gd-GB'],
+  ['cy', 'Galés', 'Welsh', '威尔士语', 'cy-GB'],
+  ['ca', 'Catalán', 'Catalan', '加泰罗尼亚语', 'ca-ES'],
+  ['gl', 'Gallego', 'Galician', '加利西亚语', 'gl-ES'],
+  ['eu', 'Euskera', 'Basque', '巴斯克语', 'eu-ES'],
+  ['af', 'Afrikáans', 'Afrikaans', '南非荷兰语', 'af-ZA'],
+  ['lb', 'Luxemburgués', 'Luxembourgish', '卢森堡语', 'lb-LU'],
+  ['mt', 'Maltés', 'Maltese', '马耳他语', 'mt-MT'],
+  ['eo', 'Esperanto', 'Esperanto', '世界语', null],
+  ['yi', 'Ídish', 'Yiddish', '意第绪语', null],
+  ['hy', 'Armenio', 'Armenian', '亚美尼亚语', 'hy-AM'],
+  ['ka', 'Georgiano', 'Georgian', '格鲁吉亚语', 'ka-GE'],
+  ['az', 'Azerí', 'Azerbaijani', '阿塞拜疆语', 'az-AZ'],
+  ['uz', 'Uzbeco', 'Uzbek', '乌兹别克语', 'uz-UZ'],
+  ['ky', 'Kirguís', 'Kyrgyz', '吉尔吉斯语', 'ky-KG'],
+  ['tk', 'Turcomano', 'Turkmen', '土库曼语', 'tk-TM'],
+  ['tg', 'Tayiko', 'Tajik', '塔吉克语', 'tg-TJ'],
+  ['tt', 'Tártaro', 'Tatar', '鞑靼语', 'tt-RU'],
+  ['ba', 'Bashkir', 'Bashkir', '巴什基尔语', 'ba-RU'],
+  ['ku', 'Kurdo', 'Kurdish', '库尔德语', null],
+  ['ckb', 'Kurdo central (soraní)', 'Central Kurdish', '中库尔德语', null],
+  ['ps', 'Pastún', 'Pashto', '普什图语', 'ps-AF'],
+  ['ne', 'Nepalí', 'Nepali', '尼泊尔语', 'ne-NP'],
+  ['si', 'Cingalés', 'Sinhala', '僧伽罗语', 'si-LK'],
+  ['pa', 'Punyabí', 'Punjabi', '旁遮普语', 'pa-IN'],
+  ['sd', 'Sindhi', 'Sindhi', '信德语', null],
+  ['as', 'Asamés', 'Assamese', '阿萨姆语', 'as-IN'],
+  ['or', 'Oriya', 'Odia', '奥里亚语', 'or-IN'],
+  ['kn', 'Canarés', 'Kannada', '卡纳达语', 'kn-IN'],
+  ['ml', 'Malayalam', 'Malayalam', '马拉雅拉姆语', 'ml-IN'],
+  ['sa', 'Sánscrito', 'Sanskrit', '梵语', null],
+  ['lo', 'Laosiano', 'Lao', '老挝语', 'lo-LA'],
+  ['jv', 'Javanés', 'Javanese', '爪哇语', 'jv-ID'],
+  ['su', 'Sundanés', 'Sundanese', '巽他语', null],
+  ['ceb', 'Cebuano', 'Cebuano', '宿务语', null],
+  ['war', 'Waray', 'Waray', '瓦瑞语', null],
+  ['sw', 'Suajili', 'Swahili', '斯瓦希里语', 'sw-KE'],
+  ['am', 'Amárico', 'Amharic', '阿姆哈拉语', 'am-ET'],
+  ['so', 'Somalí', 'Somali', '索马里语', null],
+  ['mg', 'Malgache', 'Malagasy', '马达加斯加语', null],
+  ['ht', 'Criollo haitiano', 'Haitian Creole', '海地克里奥尔语', null],
+  ['kk-Cyrl', 'Kazajo (cirílico)', 'Cyrillic Kazakh', '西里尔哈萨克语', 'kk-KZ'],
+  ['mn-Cyrl', 'Mongol (cirílico)', 'Cyrillic Mongolian', '西里尔蒙古语', 'mn-MN'],
 ].map(([code, name, en, zh, speech]) => ({ code, name, en, zh, speech }));
 const L = Object.fromEntries(LANGS.map(l => [l.code, l]));
 const CHINESE = new Set(['zh', 'zh-Hant', 'yue']);
@@ -97,6 +161,15 @@ function detect(text) {
   if (has(/[\u1780-\u17FF]/)) return 'km';
   if (has(/[\u1000-\u109F]/)) return 'my';
   if (has(/[\u0F00-\u0FFF]/)) return 'bo';
+  if (has(/[\u0370-\u03FF]/)) return 'el';
+  if (has(/[\u0530-\u058F]/)) return 'hy';
+  if (has(/[\u10A0-\u10FF]/)) return 'ka';
+  if (has(/[\u0A00-\u0A7F]/)) return 'pa';
+  if (has(/[\u0C80-\u0CFF]/)) return 'kn';
+  if (has(/[\u0D00-\u0D7F]/)) return 'ml';
+  if (has(/[\u0D80-\u0DFF]/)) return 'si';
+  if (has(/[\u0E80-\u0EFF]/)) return 'lo';
+  if (has(/[\u1200-\u137F]/)) return 'am';
   if (has(/[\u0400-\u04FF]/)) {
     if (has(/[әғқңұ]/i)) return 'kk';
     if (has(/[іїєґ]/i)) return 'uk';
@@ -405,7 +478,12 @@ let currentGpu = false;
 // Aquí comprobamos que sigue ahí y pedimos que el navegador no lo borre nunca.
 async function cachedModel() {
   try {
-    const list = await new Wllama(WASM).cacheManager.list();
+    const cm = new Wllama(WASM).cacheManager;
+    const list = await cm.list();
+    // Limpia el modelo de la generación anterior si sigue guardado.
+    for (const old of list.filter(x => x.name.includes('Hy-MT2-1.8B') && x.name.endsWith('.gguf'))) {
+      try { await cm.delete(old.name); } catch {}
+    }
     const f = list.find(x => x.name.includes(MODEL.file.replace('.gguf', '')) && x.name.endsWith('.gguf'));
     if (!f) return null;
     const full = !f.metadata?.originalSize || f.size >= f.metadata.originalSize;

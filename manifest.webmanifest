@@ -1,7 +1,7 @@
 {
   "name": "Traductor",
   "short_name": "Traductor",
-  "description": "Traductor privado en 33 idiomas que funciona en tu dispositivo.",
+  "description": "Traductor privado en 102 idiomas que funciona en tu dispositivo.",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
